@@ -147,6 +147,38 @@ io.on("connection", (socket) => {
     io.to(player.socketId).emit("player-minigame", payload);
   });
 
+  socket.on("selaras-item-found", (data = {}) => {
+    if (
+      !isObject(data) ||
+      !Number.isInteger(data.itemId) ||
+      data.itemId < 1 ||
+      typeof data.itemName !== "string" ||
+      data.itemName.trim().length === 0 ||
+      data.itemName.length > 128 ||
+      !Number.isFinite(data.x) ||
+      !Number.isFinite(data.y) ||
+      data.x < 0 ||
+      data.x > 1 ||
+      data.y < 0 ||
+      data.y > 1
+    ) {
+      socket.emit("selaras-item-found-error", {
+        code: "INVALID_FOUND_POSITION",
+        message: "Found items require an item ID, name, and normalized x/y coordinates between 0 and 1.",
+      });
+      return;
+    }
+
+    const payload = {
+      itemId: data.itemId,
+      itemName: data.itemName.trim(),
+      x: data.x,
+      y: data.y,
+    };
+    console.log("selaras-item-found", payload);
+    io.emit("selaras-item-found", payload);
+  });
+
   socket.on("player-move", (data = {}) => {
     if (!isObject(data) || !Number.isFinite(data.x) || !Number.isFinite(data.y)) {
       reportPlayerError(socket, "INVALID_POSITION", "Movement requires finite x and y coordinates.");
