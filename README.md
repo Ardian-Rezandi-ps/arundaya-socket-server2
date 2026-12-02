@@ -30,3 +30,16 @@ on the first event) and are tagged with the connection's assigned ID. Clients
 without an ID should use `"0"`. Invalid or duplicate IDs are reported through
 `player-error`.
 
+## Selaras item discovery
+
+Clients report a found scene item by its Unity `namaItem` value. The server
+accepts IDs `1` through `18` and `d1` through `d8`, then broadcasts the same
+`itemName` to connected clients:
+
+```js
+socket.emit("selaras-item-found", { itemName: "7" });
+socket.on("selaras-item-found", ({ itemName }) => {
+  // itemName is one of "1"..."18" or "d1"..."d8".
+});
+```
+

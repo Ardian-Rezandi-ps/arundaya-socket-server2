@@ -20,6 +20,7 @@ const io = new Server(server, {
 });
 
 const players = new Map();
+const SELARAS_ITEM_NAME_PATTERN = /^(?:[1-9]|1[0-8]|d[1-8])$/;
 
 function isObject(data) {
   return data !== null && typeof data === "object" && !Array.isArray(data);
@@ -148,33 +149,16 @@ io.on("connection", (socket) => {
   });
 
   socket.on("selaras-item-found", (data = {}) => {
-    if (
-      !isObject(data) ||
-      !Number.isInteger(data.itemId) ||
-      data.itemId < 1 ||
-      typeof data.itemName !== "string" ||
-      data.itemName.trim().length === 0 ||
-      data.itemName.length > 128 ||
-      !Number.isFinite(data.x) ||
-      !Number.isFinite(data.y) ||
-      data.x < 0 ||
-      data.x > 1 ||
-      data.y < 0 ||
-      data.y > 1
-    ) {
+    const itemName = isObject(data) && typeof data.itemName === "string" ? data.itemName.trim() : "";
+    if (!SELARAS_ITEM_NAME_PATTERN.test(itemName)) {
       socket.emit("selaras-item-found-error", {
-        code: "INVALID_FOUND_POSITION",
-        message: "Found items require an item ID, name, and normalized x/y coordinates between 0 and 1.",
+        code: "INVALID_ITEM_NAME",
+        message: "Provide an item name from 1-18 or d1-d8.",
       });
       return;
     }
 
-    const payload = {
-      itemId: data.itemId,
-      itemName: data.itemName.trim(),
-      x: data.x,
-      y: data.y,
-    };
+    const payload = { itemName };
     console.log("selaras-item-found", payload);
     io.emit("selaras-item-found", payload);
   });
